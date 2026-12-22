@@ -83,3 +83,14 @@ fn invalid_faceit_cache_settings_are_rejected() {
         );
     }
 }
+
+#[test]
+fn ai_settings_load_with_defaults_and_are_validated() {
+    let base = format!("bind_addr = '127.0.0.1:3000'\n{LIMITS}");
+    let config: Config = toml::from_str(&base).unwrap();
+    assert_eq!(config.ai.url.as_str(), "http://wyndis-ai.internal:8080/");
+    assert_eq!(config.ai.timeout_secs.get(), 3);
+    for invalid in ["url = 'not a url'", "timeout_secs = 0", "key = 'secret'"] {
+        assert!(toml::from_str::<Config>(&format!("{base}\n[ai]\n{invalid}")).is_err());
+    }
+}

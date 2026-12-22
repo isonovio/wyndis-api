@@ -8,6 +8,7 @@ use serde::Deserialize;
 use crate::endpoints::faceit;
 use crate::middlewares::rate_limit;
 use crate::models::Persons;
+use crate::sites::wyndis_ai;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -15,6 +16,8 @@ pub struct Config {
     pub bind_addr: SocketAddr,
     pub global: GlobalConfig,
     pub faceit: faceit::config::Config,
+    #[serde(default)]
+    pub ai: wyndis_ai::Config,
     #[serde(default)]
     pub persons: Persons,
 }

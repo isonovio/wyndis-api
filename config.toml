@@ -12,6 +12,10 @@ max_entries = 256
 request_timeout_secs = 20
 settle_timeout_ms = 3000
 
+[ai]
+url = "http://wyndis-ai.internal:8080"
+timeout_secs = 3
+
 [global.rate_limit]
 requests_per_minute = 60000
 burst = 100

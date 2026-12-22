@@ -10,6 +10,7 @@ pub mod routes;
 pub mod sites;
 pub mod sources;
 pub mod state;
+pub mod utils;
 
 pub const APP: &str = "Wyndis API";
 pub const TARGET: &str = "wyndis_api";

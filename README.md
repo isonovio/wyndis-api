@@ -4,6 +4,7 @@
 
 ```env
 RUST_LOG=wyndis_api=info
+AI_ROUTE_KEY= # without it, `/api/nightbot/ai` is off
 ```
 
 ```sh
@@ -62,4 +63,19 @@ curl -i 'http://127.0.0.1:3000/api/nightbot/elo' -H 'Nightbot-Channel: provider=
 
 ```sh
 curl -i 'http://127.0.0.1:3000/api/nightbot/age' -H 'Nightbot-Channel: provider=twitch&name=qiyarah'
+```
+
+#### AI `GET /api/nightbot/ai`
+
+- Nightbot Command
+    - Usage: `!ai what rank is she?`
+    - Setup: `$(urlfetch https://api.wynd.is/api/nightbot/ai?key=<AI_ROUTE_KEY>&question=$(querystring))`
+    - Result: nothing at once; `wyndis-ai` posts its answer through Nightbot a few seconds later
+- Timeout: 3s for `wyndis-ai` to accept the question
+
+```sh
+curl -i 'http://127.0.0.1:3000/api/nightbot/ai?key=<AI_ROUTE_KEY>&question=hi' \
+    -H 'Nightbot-Channel: provider=twitch&name=qiyarah' \
+    -H 'Nightbot-User: provider=twitch&providerId=1001&displayName=Viewer' \
+    -H 'Nightbot-Response-Url: https://api.nightbot.tv/1/channel/send/test'
 ```

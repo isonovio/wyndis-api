@@ -6,20 +6,37 @@ use clap::Parser;
 use tokio::net::TcpListener;
 use tracing::{error, info};
 
-use wyndis_api::{args::Args, config::Config, env::Env, logging, routes};
+use wyndis_api::{
+    args::Args,
+    config::Config,
+    env::Env,
+    logging, routes,
+    state::{Ai, State},
+};
 
 #[tokio::main]
 async fn main() -> Result<()> {
-    let args = Args::parse();
-    let env = Env::load()?;
-    logging::init(env.log_filter);
-    let config = Config::load(args.config)?;
+    let Args { config } = Args::parse();
 
-    let addr = config.bind_addr;
-    let router = routes::init(config)?;
-    serve(addr, router).await?;
+    let Env {
+        log_filter,
+        ai_route_key,
+    } = Env::load()?;
+    logging::init(log_filter);
 
-    Ok(())
+    let Config {
+        bind_addr,
+        global,
+        faceit,
+        ai,
+        persons,
+    } = Config::load(config)?;
+
+    let ai = Ai::load(ai, ai_route_key)?;
+    let state = State::new(persons, faceit.client, ai)?;
+
+    let router = routes::init(state, global, faceit.rate_limit, faceit.cache);
+    serve(bind_addr, router).await
 }
 
 async fn serve(addr: SocketAddr, router: Router) -> Result<()> {

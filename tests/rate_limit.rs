@@ -24,10 +24,12 @@ async fn normal_and_nightbot_budgets_are_independent() {
         let mut config = config();
         config.global.rate_limit.requests_per_minute = 1.try_into().unwrap();
         config.global.rate_limit.burst = 1.try_into().unwrap();
-        let app = routes::compose(
-            State::new(config.persons, config.faceit.client).unwrap(),
+        let state = State::new(config.persons, config.faceit.client, None).unwrap();
+        let app = routes::init(
+            state,
             config.global,
-            config.faceit,
+            config.faceit.rate_limit,
+            config.faceit.cache,
         );
         let normal = async {
             assert_eq!(
@@ -108,11 +110,16 @@ async fn faceit_budgets_are_independent_and_do_not_limit_age() {
         .await
         .unwrap();
     });
-    let client = Client::with_base_url(base_url.parse().unwrap(), config.faceit.client).unwrap();
-    let app = routes::compose(
-        State::with_client(client, config.persons),
+    let state = State {
+        persons: std::sync::Arc::new(config.persons),
+        faceit: Client::with_base_url(base_url.parse().unwrap(), config.faceit.client).unwrap(),
+        ai: None,
+    };
+    let app = routes::init(
+        state,
         config.global,
-        config.faceit,
+        config.faceit.rate_limit,
+        config.faceit.cache,
     );
     assert_eq!(
         request(&app, "/api/faceit/elo").await.status(),

@@ -14,10 +14,12 @@ async fn age_uses_person_middleware_and_returns_plain_text() {
     let config: Config = toml::from_str(&format!(
         "bind_addr = '127.0.0.1:3000'\n[global.rate_limit]\nrequests_per_minute = 1000\nburst = 100\n[faceit.rate_limit]\nrequests_per_minute = 2\nburst = 1\n[[persons]]\nid = 'owner'\ntwitch_channel = 'streamer'\nbirthday = {birthday}\n[[persons]]\nid = 'missing'\ntwitch_channel = 'missing'\n[[persons]]\nid = 'future'\ntwitch_channel = 'future'\nbirthday = 9999-01-01\n[[persons]]\nid = 'invalid-midnight'\ntwitch_channel = 'invalid_midnight'\nbirthday = 2018-11-04\ntimezone = 'America/Sao_Paulo'"
     )).unwrap();
-    let app = routes::compose(
-        State::new(config.persons, config.faceit.client).unwrap(),
+    let state = State::new(config.persons, config.faceit.client, None).unwrap();
+    let app = routes::init(
+        state,
         config.global,
-        config.faceit,
+        config.faceit.rate_limit,
+        config.faceit.cache,
     );
     for (header, status, expected) in [
         (

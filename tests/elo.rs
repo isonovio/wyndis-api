@@ -9,10 +9,9 @@ use serde_json::json;
 use tower::ServiceExt;
 use wyndis_api::{
     config::{Config, GlobalConfig},
-    endpoints::faceit,
     middlewares::rate_limit,
     models::Persons,
-    routes::compose,
+    routes,
     sites::faceit::client::Client,
     state::State,
 };
@@ -24,22 +23,24 @@ fn persons() -> Persons {
     toml::from_str::<Config>(&format!("bind_addr = '127.0.0.1:3000'\n[global.rate_limit]\nrequests_per_minute = 600\nburst = 100\n[faceit.rate_limit]\nrequests_per_minute = 2\nburst = 1\n[[persons]]\nid = 'internal-owner'\ntwitch_channel = 'Streamer'\nfaceit_nickname = '{OWNER}'")).unwrap().persons
 }
 
-fn app(state: State) -> Router {
-    compose(
-        state,
+fn app(client: Client) -> Router {
+    routes::init(
+        State {
+            persons: persons().into(),
+            faceit: client,
+            ai: None,
+        },
         GlobalConfig {
             rate_limit: rate_limit::Config {
                 requests_per_minute: std::num::NonZeroU32::new(600).unwrap(),
                 burst: std::num::NonZeroU32::new(100).unwrap(),
             },
         },
-        faceit::config::Config {
-            rate_limit: rate_limit::Config {
-                requests_per_minute: std::num::NonZeroU32::new(1000).unwrap(),
-                burst: std::num::NonZeroU32::new(100).unwrap(),
-            },
-            ..Default::default()
+        rate_limit::Config {
+            requests_per_minute: std::num::NonZeroU32::new(1000).unwrap(),
+            burst: std::num::NonZeroU32::new(100).unwrap(),
         },
+        Default::default(),
     )
 }
 
@@ -82,8 +83,7 @@ async fn fixture(
         axum::serve(listener, upstream).await.unwrap();
     });
     let client = Client::with_base_url(url.parse().unwrap(), Default::default()).unwrap();
-    let persons = persons();
-    (app(State::with_client(client, persons)), MockServer(task))
+    (app(client), MockServer(task))
 }
 
 async fn request(app: Router, uri: &str, channel: Option<&str>) -> (StatusCode, String) {
@@ -159,8 +159,7 @@ async fn explicit_nickname_does_not_require_nightbot_headers() {
 async fn invalid_input_and_unknown_channel_are_handled() {
     // Rejected requests never reach FACEIT, so this test needs no listening socket.
     let client = Client::new(Default::default()).unwrap();
-    let persons = persons();
-    let app = app(State::with_client(client, persons));
+    let app = app(client);
     for (uri, header, expected) in [
         (
             "/api/faceit/elo?id=two%20names",
@@ -262,11 +261,7 @@ async fn timeout_bounds_the_complete_elo_computation() {
     let client = Client::with_base_url(url.parse().unwrap(), config).unwrap();
     let (status, body) = tokio::time::timeout(
         Duration::from_millis(2750),
-        request(
-            app(State::with_client(client, persons())),
-            &format!("/api/faceit/elo?id={OTHER}"),
-            None,
-        ),
+        request(app(client), &format!("/api/faceit/elo?id={OTHER}"), None),
     )
     .await
     .expect("the total timeout must not restart after player lookup");
