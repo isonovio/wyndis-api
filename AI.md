@@ -33,6 +33,7 @@ Implement one checkpoint at a time, validate it, and stop for review. Do not com
 
 ## Configuration and module ownership
 
+- The person `wyndmeer` is the test channel for Nightbot commands; it has no birthday or FACEIT nickname. `wyndis-ai` lists the same channels.
 - `[global.rate_limit]` and `[faceit.rate_limit]` own their respective budgets. The old `[rate_limit.global]` / `[rate_limit.faceit]` layout is rejected.
 - `[faceit.cache]`: `ttl_secs = 30`, `max_entries = 256` by default. Zero TTL disables retention; capacity must be positive. Moka capacity is an eviction target, not a strict memory ceiling.
 - `[faceit.client]`: `request_timeout_secs = 20`, `settle_timeout_ms = 3000` by default. Request timeout must be positive; settle timeout cannot exceed it. Zero settle timeout skips settling. Durations are typed internally and validated during deserialization.
