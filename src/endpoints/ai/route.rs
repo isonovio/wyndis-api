@@ -52,11 +52,9 @@ fn extract_question(
     if question.is_empty() {
         return Err(Error::bad_request("Missing question"));
     }
-    let asker = parse_user(headers)?;
     Ok(Question {
         twitch_channel: channel.to_string(),
-        asker: asker.display_name,
-        asker_id: asker.id,
+        asker: parse_user(headers)?,
         question: question.to_owned(),
         response_url: parse_response_url(headers)?,
     })

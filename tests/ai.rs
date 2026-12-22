@@ -110,8 +110,7 @@ async fn a_question_reaches_the_bot_and_chat_stays_quiet() {
         bot.asked(),
         [json!({
             "twitch_channel": "qiyarah",
-            "asker": "Viewer_One",
-            "asker_id": "1001",
+            "asker": {"id": "1001", "name": "viewer_one", "display_name": "Viewer_One"},
             "question": "what rank?",
             "response_url": RESPONSE_URL.1,
         })]

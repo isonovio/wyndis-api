@@ -1,6 +1,14 @@
 use std::{borrow::Borrow, fmt};
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
+
+/// `name` is the login; `display_name` is shown in chat.
+#[derive(Debug, Eq, PartialEq, Serialize)]
+pub struct TwitchUser {
+    pub id: String,
+    pub name: String,
+    pub display_name: String,
+}
 
 #[derive(Clone, Debug, Eq, Hash, PartialEq, Deserialize)]
 #[serde(try_from = "String")]

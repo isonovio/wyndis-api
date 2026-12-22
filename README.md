@@ -76,6 +76,6 @@ curl -i 'http://127.0.0.1:3000/api/nightbot/age' -H 'Nightbot-Channel: provider=
 ```sh
 curl -i 'http://127.0.0.1:3000/api/nightbot/ai?key=<AI_ROUTE_KEY>&question=hi' \
     -H 'Nightbot-Channel: provider=twitch&name=qiyarah' \
-    -H 'Nightbot-User: provider=twitch&providerId=1001&displayName=Viewer' \
+    -H 'Nightbot-User: provider=twitch&providerId=1001&name=viewer&displayName=Viewer' \
     -H 'Nightbot-Response-Url: https://api.nightbot.tv/1/channel/send/test'
 ```
