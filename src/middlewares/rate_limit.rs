@@ -1,5 +1,5 @@
 use std::{num::NonZeroU32, time::Duration};
-use tracing::warn;
+use tracing::info;
 
 use axum::{
     body::Body,
@@ -41,7 +41,7 @@ pub fn layer(config: Config) -> GovernorLayer<GlobalKeyExtractor, NoOpMiddleware
 }
 
 fn error_response(error: GovernorError) -> Response {
-    warn!(%error, "Rate limit rejected request");
+    info!(%error, "Rate limit rejected request");
     match error {
         GovernorError::TooManyRequests { wait_time, .. } => (
             StatusCode::TOO_MANY_REQUESTS,

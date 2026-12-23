@@ -4,7 +4,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 
-use tracing::warn;
+use tracing::info;
 
 use crate::error::Error;
 use crate::sites::nightbot::parse_channel;
@@ -14,7 +14,7 @@ pub const SILENCE: &str = " ";
 
 pub async fn extract_twitch_channel(mut request: Request, next: Next) -> Result<Response, Error> {
     let channel = parse_channel(request.headers())
-        .inspect_err(|error| warn!(%error, "Nightbot channel rejected"))?;
+        .inspect_err(|error| info!(%error, "Nightbot channel rejected"))?;
     request.extensions_mut().insert(channel);
     Ok(next.run(request).await)
 }

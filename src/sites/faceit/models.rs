@@ -3,7 +3,7 @@ use std::fmt;
 
 use jiff::Timestamp;
 use serde::Deserialize;
-use tracing::warn;
+use tracing::{info, warn};
 use uuid::Uuid;
 
 use crate::error::Error;
@@ -108,7 +108,7 @@ impl Player {
             .push(&nickname.to_string());
         (client.fetch(path.path().trim_start_matches('/'), &[]).await).inspect_err(|error| {
             if error.status == axum::http::StatusCode::NOT_FOUND {
-                warn!(%nickname, "FACEIT player not found");
+                info!(%nickname, "FACEIT player not found");
             }
         })
     }

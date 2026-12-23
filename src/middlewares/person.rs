@@ -7,7 +7,7 @@ use axum::{
     response::Response,
 };
 
-use tracing::warn;
+use tracing::info;
 
 use crate::error::Error;
 use crate::models::Persons;
@@ -20,7 +20,7 @@ pub async fn extract_person(
     next: Next,
 ) -> Result<Response, Error> {
     let person = (persons.from_twitch(&channel).cloned())
-        .ok_or_else(|| warn!(%channel, "Unknown person"))
+        .ok_or_else(|| info!(%channel, "Unknown person"))
         .map_err(|_| Error::not_found("Unknown person"))?;
     request.extensions_mut().insert(person);
     Ok(next.run(request).await)

@@ -1,6 +1,6 @@
 use axum::{Extension, Router, routing::get};
 use jiff::{Timestamp, tz::TimeZone};
-use tracing::{error, warn};
+use tracing::{error, info, warn};
 
 use crate::error::Error;
 use crate::models::Person;
@@ -13,7 +13,7 @@ pub fn init() -> Router {
 
 async fn age(Extension(person): Extension<Person>) -> Result<String, Error> {
     let birthday = (person.birthday)
-        .ok_or_else(|| warn!(person = %person.id, "Missing birthday"))
+        .ok_or_else(|| info!(person = %person.id, "Missing birthday"))
         .map_err(|_| Error::not_found("Missing birthday"))?;
     let tz = person.timezone.unwrap_or(TimeZone::UTC);
     let now = Timestamp::now();

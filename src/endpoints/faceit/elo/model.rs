@@ -1,7 +1,7 @@
 use std::fmt;
 
 use jiff::Timestamp;
-use tracing::{error, warn};
+use tracing::{error, info, warn};
 
 use crate::error::Error;
 
@@ -30,13 +30,13 @@ impl EloInfo {
         let id = player.id;
         let game = (player.games.get("cs2"))
             .ok_or_else(missing_elo)
-            .inspect_err(|error| warn!(%id, %error))?;
+            .inspect_err(|error| info!(%id, %error))?;
         let elo = (game.faceit_elo)
             .ok_or_else(missing_elo)
-            .inspect_err(|error| warn!(%id, %error))?;
+            .inspect_err(|error| info!(%id, %error))?;
         let level = (game.skill_level)
             .ok_or_else(missing_elo)
-            .inspect_err(|error| warn!(%id, %error))?;
+            .inspect_err(|error| info!(%id, %error))?;
         let timezone = (game.region.timezone())
             .ok_or_else(|| Error::internal_server_error("Unable to resolve FACEIT timezone"))
             .inspect_err(|error| error!(%id, %error))?;

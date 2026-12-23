@@ -5,7 +5,7 @@ use axum::{
     routing::get,
 };
 use serde::Deserialize;
-use tracing::warn;
+use tracing::{info, warn};
 
 use crate::error::Error;
 use crate::sites::nightbot::{parse_response_url, parse_user};
@@ -33,6 +33,10 @@ async fn ask(
 ) -> Result<&'static str, Error> {
     let question = extract_question(&ai.route_key, &channel, &headers, &uri)
         .inspect_err(|error| warn!(%channel, %error, "Question rejected"))?;
+    if question.question.is_empty() {
+        info!(%channel, "Missing question");
+        return Err(Error::bad_request("Missing question"));
+    }
     ai.client.ask(&question).await?;
     Ok(SILENCE)
 }
@@ -48,14 +52,10 @@ fn extract_question(
     if query.key != route_key {
         return Err(Error::forbidden("Wrong key"));
     }
-    let question = query.question.trim();
-    if question.is_empty() {
-        return Err(Error::bad_request("Missing question"));
-    }
     Ok(Question {
         twitch_channel: channel.to_string(),
         asker: parse_user(headers)?,
-        question: question.to_owned(),
+        question: query.question.trim().to_owned(),
         response_url: parse_response_url(headers)?,
     })
 }
