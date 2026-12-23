@@ -34,9 +34,9 @@ pub struct Ranking {
 impl Ranking {
     pub async fn fetch(client: &Client, id: Uuid, region: &Region) -> Result<Self, Error> {
         let url = format!("ranking/v1/globalranking/cs2/{region}/{id}");
-        match client.fetch::<u32>(&url, &[]).await {
+        match client.fetch::<Option<u32>>(&url, &[]).await {
             Ok(position) => Ok(Self {
-                position: Some(position).filter(|position| *position > 0),
+                position: position.filter(|position| *position > 0),
             }),
             Err(error) if error.status == StatusCode::NOT_FOUND => Ok(Self { position: None }),
             Err(error) => Err(error),

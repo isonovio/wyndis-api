@@ -1,3 +1,7 @@
+use axum::{Json, Router};
+use serde_json::json;
+use tokio::net::TcpListener;
+
 use super::*;
 
 fn history() -> Vec<Match> {
@@ -146,4 +150,24 @@ fn daily_window_includes_its_boundaries_without_discarding_milliseconds() {
     games[4].status = "PENDING".into();
     let today = Today::from_matches(&games, start, now).unwrap();
     assert_eq!((today.elo_diff, today.wins, today.losses), (Some(2), 2, 0));
+}
+
+#[tokio::test]
+async fn a_player_without_a_position_has_no_rank() {
+    for (position, expected) in [
+        (json!(1234), Some(1234)),
+        (json!(0), None),
+        (json!(null), None),
+    ] {
+        let answer = move || async move { Json(json!({"payload": position})) };
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}/", listener.local_addr().unwrap());
+        let app = Router::new().fallback(answer);
+        let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        let client = Client::with_base_url(url.parse().unwrap(), Default::default()).unwrap();
+        let region = Region::try_from("EU".to_owned()).unwrap();
+        let ranking = Ranking::fetch(&client, Uuid::nil(), &region).await.unwrap();
+        assert_eq!(ranking.position, expected);
+        server.abort();
+    }
 }
