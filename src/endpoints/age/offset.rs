@@ -1,7 +1,7 @@
 use std::fmt;
 
 use jiff::{
-    Span, ToSpan, Unit, Zoned,
+    Span, ToSpan, Unit, ZonedDateTime,
     civil::{DateTime, DateTimeDifference},
 };
 
@@ -12,7 +12,7 @@ const SECONDS_PER_DAY: i64 = 24 * SECONDS_PER_HOUR;
 pub(super) struct Offset(Span);
 
 impl Offset {
-    pub(super) fn by_years(start: &Zoned, end: &Zoned) -> Option<Self> {
+    pub(super) fn by_years(start: &ZonedDateTime, end: &ZonedDateTime) -> Option<Self> {
         if end < start {
             return None;
         }
@@ -35,7 +35,7 @@ impl Offset {
         ))
     }
 
-    pub(super) fn by_days(start: &Zoned, end: &Zoned) -> Option<Self> {
+    pub(super) fn by_days(start: &ZonedDateTime, end: &ZonedDateTime) -> Option<Self> {
         if end < start {
             return None;
         }

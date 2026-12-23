@@ -1,10 +1,10 @@
 use super::*;
 
-fn utc(value: &str) -> Zoned {
+fn utc(value: &str) -> ZonedDateTime {
     value
         .parse::<jiff::Timestamp>()
         .unwrap()
-        .to_zoned(jiff::tz::TimeZone::UTC)
+        .to_zoned_datetime(jiff::tz::TimeZone::UTC)
 }
 
 #[test]

@@ -104,7 +104,7 @@ async fn faceit_budgets_are_independent_and_do_not_limit_age() {
             listener,
             Router::new().fallback(move || {
                 counter.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-                async { StatusCode::NOT_FOUND }
+                async { (StatusCode::NOT_FOUND, "{}") }
             }),
         )
         .await

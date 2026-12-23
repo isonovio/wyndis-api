@@ -17,7 +17,7 @@ async fn age(Extension(person): Extension<Person>) -> Result<String, Error> {
         .map_err(|_| Error::not_found("Missing birthday"))?;
     let tz = person.timezone.unwrap_or(TimeZone::UTC);
     let now = Timestamp::now();
-    if birthday > now.to_zoned(tz.clone()).date() {
+    if birthday > now.to_zoned_datetime(tz.clone()).date() {
         warn!(person = %person.id, "Birthday is in the future");
         return Err(Error::bad_request("Birthday is in the future"));
     }

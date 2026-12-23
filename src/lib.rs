@@ -1,3 +1,4 @@
+pub mod alerts;
 pub mod args;
 pub mod config;
 pub mod endpoints;
@@ -14,3 +15,4 @@ pub mod utils;
 
 pub const APP: &str = "Wyndis API";
 pub const TARGET: &str = "wyndis_api";
+pub const LIFECYCLE: &str = "wyndis_api::lifecycle";

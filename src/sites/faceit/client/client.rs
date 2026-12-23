@@ -9,7 +9,7 @@ use tokio::sync::{mpsc, oneshot};
 use tracing::{error, warn};
 use url::Url;
 
-use crate::error::Error;
+use crate::{LIFECYCLE, error::Error};
 
 use super::config::Config;
 
@@ -160,7 +160,7 @@ impl Drop for Connection {
         if let Some(handle) = self.handle.take()
             && handle.join().is_err()
         {
-            error!(target: "wyndis_api::lifecycle", "FACEIT browser worker panicked");
+            error!(target: LIFECYCLE, "FACEIT browser worker panicked");
         }
     }
 }

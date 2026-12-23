@@ -1,4 +1,3 @@
 # TODO
 
-- [ ] Post warnings, errors, starts and failed starts to Discord, each kind at most once an hour; off without `DISCORD_WEBHOOK_URL`
-- [ ] Check it with real posts, then set the address on Fly
+- [ ] Set `DISCORD_WEBHOOK_URL` on Fly and check that `listening` arrives after the next deploy

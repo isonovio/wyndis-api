@@ -2,11 +2,6 @@
 
 ## Startup
 
-```env
-RUST_LOG=wyndis_api=info
-AI_ROUTE_KEY= # without it, `/api/nightbot/ai` is off
-```
-
 ```sh
 cargo run -- config.toml
 ```

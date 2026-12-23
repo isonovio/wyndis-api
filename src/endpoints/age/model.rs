@@ -1,7 +1,7 @@
 use std::fmt;
 
 use jiff::{
-    Timestamp, ToSpan, Zoned,
+    Timestamp, ToSpan, ZonedDateTime,
     civil::Date,
     tz::{AmbiguousOffset, TimeZone},
 };
@@ -9,14 +9,14 @@ use jiff::{
 use super::offset::Offset;
 
 pub(super) struct Age {
-    birth: Zoned,
-    now: Zoned,
+    birth: ZonedDateTime,
+    now: ZonedDateTime,
 }
 
 impl Age {
     pub(super) fn at(birthday: Date, now: Timestamp, tz: TimeZone) -> Option<Self> {
         let birth = midnight(birthday, tz.clone())?;
-        let now = now.to_zoned(tz);
+        let now = now.to_zoned_datetime(tz);
         (birth <= now).then_some(Self { birth, now })
     }
 
@@ -25,7 +25,7 @@ impl Age {
         self.birth.date().checked_add(years).ok()
     }
 
-    fn next_birthday(&self) -> Option<Zoned> {
+    fn next_birthday(&self) -> Option<ZonedDateTime> {
         let mut year = self.now.year();
         if self.anniversary(year)? < self.now.date() {
             year = year.checked_add(1)?;
@@ -71,8 +71,8 @@ impl fmt::Display for Message {
     }
 }
 
-fn midnight(date: Date, timezone: TimeZone) -> Option<Zoned> {
-    let midnight = timezone.to_ambiguous_zoned(date.at(0, 0, 0, 0));
+fn midnight(date: Date, timezone: TimeZone) -> Option<ZonedDateTime> {
+    let midnight = timezone.to_ambiguous_zoned_datetime(date.at(0, 0, 0, 0));
     match midnight.offset() {
         AmbiguousOffset::Gap { .. } => None,
         _ => midnight.earlier().ok(),

@@ -108,7 +108,7 @@ fn metric(value: Option<&str>) -> Option<f64> {
 }
 
 pub(crate) fn day_start(now: Timestamp, timezone: TimeZone) -> Option<Timestamp> {
-    let date = now.to_zoned(timezone.clone()).date();
+    let date = now.to_zoned_datetime(timezone.clone()).date();
     let midnight = timezone.to_ambiguous_timestamp(date.at(0, 0, 0, 0));
     match midnight.offset() {
         AmbiguousOffset::Gap { .. } => None,

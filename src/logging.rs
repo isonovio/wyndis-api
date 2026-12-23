@@ -1,7 +1,13 @@
-use tracing_subscriber::EnvFilter;
+use tracing_subscriber::{EnvFilter, fmt, layer::SubscriberExt, util::SubscriberInitExt};
 
-pub fn init(filter: EnvFilter) {
-    tracing_subscriber::fmt().with_env_filter(filter).init();
+use crate::alerts::AlertLayer;
+
+pub fn init(filter: EnvFilter, alerts: AlertLayer) {
+    tracing_subscriber::registry()
+        .with(filter)
+        .with(fmt::layer())
+        .with(alerts)
+        .init();
 }
 
 #[cfg(test)]
