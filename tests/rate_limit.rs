@@ -33,8 +33,8 @@ async fn normal_and_nightbot_budgets_are_independent() {
         );
         let normal = async {
             assert_eq!(
-                request(&app, "/missing").await.status(),
-                StatusCode::NOT_FOUND
+                request(&app, "/api/faceit/elo").await.status(),
+                StatusCode::BAD_REQUEST
             );
             let response = request(&app, "/api/faceit/elo").await;
             assert_eq!(response.status(), StatusCode::TOO_MANY_REQUESTS);
