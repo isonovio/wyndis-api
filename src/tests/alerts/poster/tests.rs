@@ -38,8 +38,17 @@ impl Discord {
     }
 
     fn posted(&mut self) -> Vec<String> {
-        std::iter::from_fn(|| self.posts.try_recv().ok()).collect()
+        std::iter::from_fn(|| self.posts.try_recv().ok())
+            .map(with_a_fixed_time)
+            .collect()
     }
+}
+
+fn with_a_fixed_time(post: String) -> String {
+    const TIME: &str = "19:00 UTC)";
+    let (text, time) = post.split_at(post.len() - TIME.len());
+    assert!(time.ends_with(" UTC)"), "{post}");
+    format!("{text}{TIME}")
 }
 
 fn warn_about(id: u32) {
@@ -62,9 +71,9 @@ async fn warnings_errors_and_lifecycle_lines_are_posted_with_their_fields_and_ot
     assert_eq!(
         discord.posted(),
         [
-            format!("WARN {target} Match lost id=2 reason=gone (2 times)"),
-            format!("ERROR {target} Broken"),
-            "INFO wyndis_api::lifecycle listening port=3000".to_owned(),
+            format!("WARN {target} Match lost id=2 reason=gone (2 times, last at 19:00 UTC)"),
+            format!("ERROR {target} Broken (19:00 UTC)"),
+            "INFO wyndis_api::lifecycle listening port=3000 (19:00 UTC)".to_owned(),
         ]
     );
 }
@@ -74,7 +83,7 @@ async fn lines_are_posted_while_the_poster_is_open_and_once_only() {
     let mut discord = Discord::start().await;
     let (layer, poster) = open(Some(discord.url.clone())).unwrap();
     with_default(registry().with(layer), || error!("Broken"));
-    assert!(discord.posts.recv().await.unwrap().ends_with("Broken"));
+    assert!(discord.posts.recv().await.unwrap().contains("Broken ("));
     poster.close().await;
     assert!(discord.posted().is_empty());
 }
@@ -98,7 +107,7 @@ async fn what_could_not_be_posted_is_posted_later_with_the_reason() {
     .await;
     let posted = discord.posted();
     assert_eq!(posted.len(), 2, "{posted:?}");
-    assert!(posted[0].ends_with("Broken"));
+    assert!(posted[0].ends_with("Broken (19:00 UTC)"));
     assert!(posted[1].contains("Alerts not posted") && posted[1].contains("503"));
 }
 

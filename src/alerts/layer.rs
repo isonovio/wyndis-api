@@ -1,3 +1,4 @@
+use jiff::Timestamp;
 use tokio::sync::mpsc::WeakUnboundedSender;
 use tracing::{Event, Level, Subscriber};
 use tracing_subscriber::{
@@ -29,6 +30,7 @@ impl<S: Subscriber> Layer<S> for AlertLayer {
             // Nobody receives while alerts are off.
             let _ = tx.send(Line {
                 callsite: metadata.callsite(),
+                logged_at: Timestamp::now(),
                 text: format!("{level} {target} {}", first_line(event)),
             });
         }

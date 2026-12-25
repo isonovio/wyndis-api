@@ -82,7 +82,7 @@ impl Posting {
 
     async fn post_due(&mut self) {
         let now = Instant::now();
-        while let Some(Line { callsite, text }) = self.queue.next_due(now) {
+        while let Some((callsite, text)) = self.queue.next_due(now) {
             if let Err(error) = self.webhook.post(&text).await {
                 warn!(error = %format!("{error:#}"), "Alerts not posted");
                 return;

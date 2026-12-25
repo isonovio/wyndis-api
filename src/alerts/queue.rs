@@ -3,26 +3,30 @@ use std::fmt;
 use std::time::{Duration, Instant};
 
 use indexmap::IndexMap;
+use jiff::Timestamp;
 use tracing::callsite::Identifier;
 
 const TIME_BETWEEN_REPEATS: Duration = Duration::from_secs(60 * 60);
 
 pub struct Line {
     pub callsite: Identifier,
+    pub logged_at: Timestamp,
     pub text: String,
 }
 
 #[derive(Default)]
 struct Alert {
+    logged_at: Timestamp,
     text: String,
     count: usize,
 }
 
 impl fmt::Display for Alert {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let time = self.logged_at.strftime("%H:%M UTC");
         match self.count {
-            1 => f.write_str(&self.text),
-            count => write!(f, "{} ({count} times)", self.text),
+            1 => write!(f, "{} ({time})", self.text),
+            count => write!(f, "{} ({count} times, last at {time})", self.text),
         }
     }
 }
@@ -34,19 +38,17 @@ pub struct Queue {
 }
 
 impl Queue {
-    pub fn add(&mut self, Line { callsite, text }: Line) {
-        let alert = self.waiting.entry(callsite).or_default();
-        alert.text = text;
+    pub fn add(&mut self, line: Line) {
+        let alert = self.waiting.entry(line.callsite).or_default();
+        alert.logged_at = line.logged_at;
+        alert.text = line.text;
         alert.count += 1;
     }
 
-    pub fn next_due(&self, now: Instant) -> Option<Line> {
+    pub fn next_due(&self, now: Instant) -> Option<(Identifier, String)> {
         let (callsite, alert) =
             (self.waiting.iter()).find(|(callsite, _)| self.is_due(callsite, now))?;
-        Some(Line {
-            callsite: callsite.clone(),
-            text: alert.to_string(),
-        })
+        Some((callsite.clone(), alert.to_string()))
     }
 
     pub fn record_post(&mut self, callsite: Identifier, now: Instant) {
